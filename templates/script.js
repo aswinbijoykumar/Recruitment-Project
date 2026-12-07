@@ -1170,9 +1170,18 @@ function switchMode(mode) {
 function onClientCvFileSelected(input) {
     const label = document.getElementById("clientCvFileName");
     if (input.files && input.files[0]) {
-        label.innerHTML = `Selected: <strong>${escHtml(input.files[0].name)}</strong>`;
+        const file = input.files[0];
+        const ext = "." + file.name.split(".").pop().toLowerCase();
+        const allowed = [".pdf", ".docx", ".doc", ".pptx", ".ppt", ".txt"];
+        if (!allowed.includes(ext)) {
+            alert(`Unsupported CV format "${ext}". Please select a PDF, DOCX, PPT, PPTX, or TXT file.`);
+            input.value = "";
+            label.textContent = "Choose or drag candidate CV file (PDF, DOCX, PPT/PPTX, TXT)";
+            return;
+        }
+        label.innerHTML = `Selected: <strong>${escHtml(file.name)}</strong>`;
     } else {
-        label.textContent = "Choose or drag candidate CV file";
+        label.textContent = "Choose or drag candidate CV file (PDF, DOCX, PPT/PPTX, TXT)";
     }
 }
 
@@ -1194,7 +1203,7 @@ function resetClientPptForm() {
     const resultCard = document.getElementById("clientPptResultCard");
 
     if (fileInput) fileInput.value = "";
-    if (fileLabel) fileLabel.textContent = "Choose or drag candidate CV file";
+    if (fileLabel) fileLabel.textContent = "Choose or drag candidate CV file (PDF, DOCX, PPT/PPTX, TXT)";
     if (jdFileInput) jdFileInput.value = "";
     if (jdFileLabel) jdFileLabel.textContent = "Upload JD File (PDF, DOCX, TXT)";
     if (jdInput) jdInput.value = "";
@@ -1319,7 +1328,7 @@ async function generateClientProfile() {
     const resultCard = document.getElementById("clientPptResultCard");
 
     if (!cvFileInput.files || cvFileInput.files.length === 0) {
-        alert("Please select a candidate CV file (PDF, DOCX, or TXT).");
+        alert("Please select a candidate CV file (PDF, DOCX, PPT/PPTX, or TXT).");
         return;
     }
 
